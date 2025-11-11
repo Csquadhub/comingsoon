@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang=en>
+
+<head>
+    <meta charset=UTF-8 />
+    <meta name=description content="Free coming soon template">
+    <meta name=author content="Pawel Zuchowski">
+    <meta name=viewport content="width=device-width,initial-scale=1" />
+    <meta http-equiv=X-UA-Compatible content="ie=edge" />
+    <link rel=stylesheet href=https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/css/bootstrap.min.css
+        integrity=sha384-MCw98/SFnGE8fJT3GXwEOngsV7Zt27NXFoaoApmYm81iuXoPkFOJwJ8ERdknLPMO crossorigin=anonymous>
+    <link href="https://fonts.googleapis.com/css2?family=Lato&display=swap" rel=stylesheet>
+    <link href="https://fonts.googleapis.com/css2?family=Muli:wght@300;700&display=swap" rel=stylesheet>
+    <link rel=stylesheet href="https://fonts.googleapis.com/css?family=Roboto&display=swap">
+    <script src=https://kit.fontawesome.com/3c09bcb51a.js></script>
+    <title>Comming Soon</title>
+    <link href="styles/main.css" rel="stylesheet">
+</head>
+
+<body>
+    <div class=container>
+        <div class=row>
+            <div class="left-wrap col-12 col-md-5">
+                <div class=left>
+                    <p><span class=days></span><span class=small> days</span></p>
+                    <p><span class=hours></span><span class=small> hours</span></p>
+                    <p>&nbsp;&nbsp;<span class=minutes></span><span class=small> minutes</span></p>
+                    <p>&nbsp;&nbsp;<span class=seconds></span><span class=small> seconds</span></p>
+                </div>
+            </div>
+            <div class="col-12 col-md-7 right">
+                <div class=mainInfo>
+                    <h1>COMING SOON</h1>
+                    <p class=slogan>for more info subscribe</p>
+                    <form id="subscribe-form" class="form-subscribe"> 
+                        <input type="email" name="email" class="form" placeholder="Your email address" required>
+                        <button type="submit">Subscribe</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script type="text/javascript" src="scripts/bundle.js"></script>
+    <script>
+        // Configure this to your backend endpoint that accepts POST { email } and sends you an email.
+        // Recommended: a Google Apps Script Web App URL or a serverless function route.
+    const SUBSCRIBE_ENDPOINT = window.SUBSCRIBE_ENDPOINT || "/subscribe"; // default to Cloudflare Pages Function route
+
+        (function () {
+            const form = document.getElementById('subscribe-form');
+            if (!form) return;
+            const emailInput = form.querySelector('input[name="email"]');
+            const submitBtn = form.querySelector('button[type="submit"]');
+
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const email = (emailInput.value || '').trim();
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                    alert('Please enter a valid email.');
+                    return;
+                }
+
+                // Optimistic UI for no-friction feel
+                const prevText = submitBtn.textContent;
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Subscribed';
+
+                try {
+                    if (!SUBSCRIBE_ENDPOINT) throw new Error('Missing SUBSCRIBE_ENDPOINT');
+                    const res = await fetch(SUBSCRIBE_ENDPOINT, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ email })
+                    });
+                    if (!res.ok) throw new Error('Network error');
+                    // Optional: check JSON response
+                    // const data = await res.json().catch(() => ({}));
+                    form.reset();
+                } catch (err) {
+                    console.error(err);
+                    // Roll back UI on failure
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = prevText;
+                    alert('Sorry, something went wrong. Please try again later.');
+                }
+            });
+        })();
+    </script>
+ 
+</body>
+
+</html>

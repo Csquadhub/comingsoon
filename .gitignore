@@ -1,0 +1,20 @@
+# Node / build outputs
+node_modules/
+dist/
+build/
+.cache/
+.tmp/
+
+# OS / editor
+.DS_Store
+*.log
+*.swp
+.idea/
+.vscode/
+
+# Env
+.env
+.env.*
+
+# Misc
+Thumbs.db
